@@ -191,6 +191,9 @@ namespace compositors {
     // Windows currently on screen, topmost first. Empty when the compositor reports no window geometry.
     virtual std::vector<WindowGeometry> visibleWindowGeometries() const { return {}; }
     virtual bool providesWindowGeometry() const noexcept { return false; }
+    // Hides or shows the pointer. A compositor that draws the pointer into the output buffer
+    // (software cursor) leaves it in every screencopy frame, even without overlay_cursor.
+    virtual bool setPointerHidden(bool /*hidden*/) { return false; }
     // True when ext-foreign-toplevel identifiers produced by this compositor
     // are exact compositor window IDs suitable for focus/close actions and
     // stable taskbar identity. Backends return true when they can join those
