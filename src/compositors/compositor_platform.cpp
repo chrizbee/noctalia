@@ -1597,6 +1597,35 @@ std::vector<std::string> CompositorPlatform::workspaceDisplayKeys(wl_output* out
   return {};
 }
 
+bool CompositorPlatform::providesWindowGeometry() const noexcept {
+  if (m_workspaceMetadataBackend != nullptr && m_workspaceMetadataBackend->providesWindowGeometry()) {
+    return true;
+  }
+  return m_workspaces != nullptr && m_workspaces->providesWindowGeometry();
+}
+
+bool CompositorPlatform::setPointerHidden(bool hidden) {
+  return m_workspaceMetadataBackend != nullptr && m_workspaceMetadataBackend->setPointerHidden(hidden);
+}
+
+std::vector<WindowGeometry> CompositorPlatform::visibleWindowGeometries() const {
+  if (m_workspaceMetadataBackend != nullptr && m_workspaceMetadataBackend->providesWindowGeometry()) {
+    return m_workspaceMetadataBackend->visibleWindowGeometries();
+  }
+  if (m_workspaces != nullptr && m_workspaces->providesWindowGeometry()) {
+    return m_workspaces->visibleWindowGeometries();
+  }
+  return {};
+}
+
+ext_foreign_toplevel_handle_v1* CompositorPlatform::extHandleForWindowGeometry(const WindowGeometry& window) const {
+  if (window.extIdentifier.empty()) {
+    return extHandleForCompositorWindowId(window.windowId);
+  }
+  auto* extHandle = m_toplevels.extHandleForIdentifier(window.extIdentifier);
+  return extHandle != nullptr && extToplevelIsLive(extHandle) ? extHandle : nullptr;
+}
+
 std::vector<WorkspaceWindowAssignment> CompositorPlatform::workspaceWindowAssignments(wl_output* outputFilter) const {
   syncLabwcMetadata();
   if (compositors::isKde() && m_kwinActiveWindow != nullptr && m_kwinActiveWindow->isAvailable()) {
