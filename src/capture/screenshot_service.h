@@ -160,6 +160,8 @@ private:
   void startNextFreezeCapture();
   void
   onFreezeFrameCaptured(FreezeRequest request, std::optional<capture::ScreenshotImage> image, const std::string& error);
+  void hidePointerForCapture();
+  void restorePointerAfterCapture();
   void finishFreezeCapture();
   void abortFreezeCapture(const std::string& message);
   void cancelRegionCapture();
@@ -251,6 +253,7 @@ private:
   std::optional<PendingDelivery> m_pendingDelivery;
   FreezeTarget m_freezeTarget = FreezeTarget::Region;
   bool m_freezeCaptureActive = false;
+  bool m_pointerHiddenForCapture = false;
   SoundPlayer* m_soundPlayer = nullptr;
 };
 

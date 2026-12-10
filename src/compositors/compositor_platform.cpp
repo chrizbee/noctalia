@@ -1604,6 +1604,10 @@ bool CompositorPlatform::providesWindowGeometry() const noexcept {
   return m_workspaces != nullptr && m_workspaces->providesWindowGeometry();
 }
 
+bool CompositorPlatform::setPointerHidden(bool hidden) {
+  return m_workspaceMetadataBackend != nullptr && m_workspaceMetadataBackend->setPointerHidden(hidden);
+}
+
 std::vector<WindowGeometry> CompositorPlatform::visibleWindowGeometries() const {
   if (m_workspaceMetadataBackend != nullptr && m_workspaceMetadataBackend->providesWindowGeometry()) {
     return m_workspaceMetadataBackend->visibleWindowGeometries();

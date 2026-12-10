@@ -1613,6 +1613,10 @@ void ScreenshotService::beginFreezeCapture() {
   }
 
   m_freezeCaptureActive = true;
+  // A software cursor would otherwise stay frozen in the overlay and end up in the capture.
+  if (m_freezeTarget == FreezeTarget::ColorPicker || !m_regionOutputOptions.showCursor) {
+    hidePointerForCapture();
+  }
   startNextFreezeCapture();
 }
 
@@ -1659,7 +1663,22 @@ void ScreenshotService::onFreezeFrameCaptured(
   DeferredCall::callLater([this] { startNextFreezeCapture(); });
 }
 
+void ScreenshotService::hidePointerForCapture() {
+  if (!m_pointerHiddenForCapture) {
+    m_pointerHiddenForCapture = m_platform.setPointerHidden(true);
+  }
+}
+
+void ScreenshotService::restorePointerAfterCapture() {
+  // Shown again right away: a compositor may not refresh pointer focus while it is hidden, and the
+  // overlay needs that to highlight its target before the first motion.
+  if (std::exchange(m_pointerHiddenForCapture, false)) {
+    (void)m_platform.setPointerHidden(false);
+  }
+}
+
 void ScreenshotService::finishFreezeCapture() {
+  restorePointerAfterCapture();
   m_freezeCaptureActive = false;
   const FreezeTarget target = std::exchange(m_freezeTarget, FreezeTarget::Region);
 
@@ -1717,6 +1736,7 @@ void ScreenshotService::finishFreezeCapture() {
 }
 
 void ScreenshotService::abortFreezeCapture(const std::string& message) {
+  restorePointerAfterCapture();
   cancelAllOutputsBatch();
   m_freezeCaptureActive = false;
   m_pendingFreezeCaptures.clear();
@@ -2285,6 +2305,9 @@ void ScreenshotService::captureOutput(
     return;
   }
 
+  if (!options.showCursor) {
+    hidePointerForCapture();
+  }
   m_capture.capture(
       pending.output, pending.region, pending.outputOptions.showCursor, pending.outputOptions.annotate,
       [this, options = pending.outputOptions,
@@ -2610,6 +2633,7 @@ void ScreenshotService::onCaptureComplete(
     std::optional<capture::ScreenshotImage> image, const std::string& error, const OutputOptions& options,
     std::optional<std::filesystem::path> destPath
 ) {
+  restorePointerAfterCapture();
   if (!error.empty() || !image.has_value()) {
     kLog.warn("screenshot failed: {}", error.empty() ? "empty frame" : error);
     notifyError(error.empty() ? "Screenshot failed" : error);

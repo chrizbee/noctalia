@@ -48,6 +48,7 @@ public:
   std::vector<WorkspaceWindow> workspaceWindows(const std::string& outputName = {}) const override;
   std::vector<WindowGeometry> visibleWindowGeometries() const override;
   bool providesWindowGeometry() const noexcept override { return true; }
+  bool setPointerHidden(bool hidden) override;
   bool hasExactWindowIdentity() const noexcept override { return true; }
   std::optional<std::string> focusedWindowId() const override;
   bool focusWindowById(const std::string& windowId, bool warpPointer = false) override;

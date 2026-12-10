@@ -183,6 +183,7 @@ public:
   // Windows on screen, topmost first, in global logical coordinates; empty without compositor geometry.
   std::vector<WindowGeometry> visibleWindowGeometries() const;
   bool providesWindowGeometry() const noexcept;
+  bool setPointerHidden(bool hidden);
   // Workspace keys of the overlay workspaces currently open on `outputFilter`
   // (nullptr = every output). Empty unless the active workspace backend tracks them.
   std::vector<std::string> openOverlayWorkspaceKeys(wl_output* outputFilter = nullptr) const;

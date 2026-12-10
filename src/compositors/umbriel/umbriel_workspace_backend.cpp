@@ -241,6 +241,10 @@ bool UmbrielWorkspaceBackend::focusWindowById(const std::string& windowId, bool 
 
 std::optional<std::string> UmbrielWorkspaceBackend::focusedWindowId() const { return m_focusedWindowId; }
 
+bool UmbrielWorkspaceBackend::setPointerHidden(bool hidden) {
+  return m_runtime.requestAction(hidden ? "cursor-hide" : "cursor-show");
+}
+
 bool UmbrielWorkspaceBackend::closeWindowById(const std::string& windowId) {
   return m_runtime.requestAction("window-close", {{"window", windowId}});
 }
